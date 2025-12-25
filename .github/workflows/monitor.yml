@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SoCal Heavy Machinery Radar / 南加州机械雷达</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .card:active { transform: scale(0.98); }
+        .lang-en [data-zh], .lang-zh [data-en] { display: none; }
+    </style>
+</head>
+<body class="bg-slate-50 min-h-screen lang-zh">
+    <nav class="bg-blue-800 text-white p-4 sticky top-0 z-50 shadow-md">
+        <div class="flex justify-between items-center max-w-4xl mx-auto">
+            <h1 class="text-lg font-bold">
+                <span data-zh>南加州机械雷达</span>
+                <span data-en>SoCal Machinery Radar</span>
+            </h1>
+            <button onclick="toggleLang()" class="bg-blue-700 px-3 py-1 rounded-lg text-sm border border-blue-500">
+                <span data-zh>English</span>
+                <span data-en>中文</span>
+            </button>
+        </div>
+    </nav>
+
+    <div class="p-4 max-w-4xl mx-auto space-y-4">
+        <div class="flex gap-2">
+            <input id="keyword" type="text" 
+                placeholder="挖掘机, 卡车, Excavator, Dump Truck..." 
+                class="flex-1 p-3 rounded-xl border border-slate-200 shadow-sm focus:ring-2 focus:ring-blue-500 outline-none">
+            <button onclick="search()" class="bg-blue-600 text-white px-6 py-3 rounded-xl font-bold active:bg-blue-700">
+                <span data-zh>搜索</span><span data-en>Search</span>
+            </button>
+        </div>
+
+        <div class="flex gap-2 overflow-x-auto pb-2 text-xs">
+            <button onclick="setQuickSearch('Excavator')" class="bg-white border px-3 py-2 rounded-full whitespace-nowrap shadow-sm">Excavator / 挖掘机</button>
+            <button onclick="setQuickSearch('Dump Truck')" class="bg-white border px-3 py-2 rounded-full whitespace-nowrap shadow-sm">Dump Truck / 自卸车</button>
+            <button onclick="setQuickSearch('Bobcat')" class="bg-white border px-3 py-2 rounded-full whitespace-nowrap shadow-sm">Bobcat / 山猫</button>
+            <button onclick="setQuickSearch('Trailer')" class="bg-white border px-3 py-2 rounded-full whitespace-nowrap shadow-sm">Trailer / 拖车</button>
+        </div>
+    </div>
+
+    <main id="results" class="p-4 max-w-4xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="col-span-full text-center py-20 text-slate-400">
+            <div data-zh>点击搜索，开始扫描南加州机械市场...</div>
+            <div data-en>Click Search to scan SoCal machinery market...</div>
+        </div>
+    </main>
+
+    <script>
+        // 语言切换逻辑
+        function toggleLang() {
+            const body = document.body;
+            if (body.classList.contains('lang-zh')) {
+                body.classList.replace('lang-zh', 'lang-en');
+            } else {
+                body.classList.replace('lang-en', 'lang-zh');
+            }
+        }
+
+        function setQuickSearch(kw) {
+            document.getElementById('keyword').value = kw;
+            search();
+        }
+
+        async function search() {
+            const kw = document.getElementById('keyword').value;
+            if (!kw) return;
+            
+            const container = document.getElementById('results');
+            container.innerHTML = `<div class="col-span-full text-center py-10">Searching Inland Empire, LA, OC...</div>`;
+
+            // 这里对接你之前设置的 GitHub Actions 数据源或者实时代理
+            // 示例：使用 AllOrigins 抓取 Craigslist
+            const areas = ['inlandempire', 'losangeles', 'orangecounty'];
+            try {
+                // 手机端演示：这里展示如何解析结果并进行中英文转换
+                // 实际部署时，这里会循环请求不同区域的数据
+                renderMockData(kw); 
+            } catch (e) {
+                container.innerHTML = "Error loading data.";
+            }
+        }
+
+        function renderMockData(kw) {
+            // 模拟抓取到的数据逻辑，重点展示“机械参数提取”
+            const mockItems = [
+                { title: `2015 John Deere 35G Excavator - Low Hours`, price: "$32,500", area: "Inland Empire", hrs: "1200", phone: "909-555-0123" },
+                { title: `Caterpillar Dump Truck - CARB Compliant`, price: "$45,000", area: "Fontana", hrs: "N/A", phone: "951-555-0199" }
+            ];
+
+            const container = document.getElementById('results');
+            container.innerHTML = mockItems.map(item => `
+                <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 space-y-3">
+                    <div class="flex justify-between items-start">
+                        <span class="text-blue-700 font-bold text-2xl">${item.price}</span>
+                        <span class="bg-slate-100 text-slate-500 text-[10px] px-2 py-1 rounded uppercase">${item.area}</span>
+                    </div>
+                    <h3 class="font-bold text-slate-800 leading-tight">${item.title}</h3>
+                    <div class="flex gap-3 text-xs">
+                        <span class="text-orange-600 bg-orange-50 px-2 py-1 rounded">
+                            <span data-zh>小时数:</span><span data-en>Hours:</span> ${item.hrs}
+                        </span>
+                        ${item.title.includes('CARB') ? `<span class="text-green-600 bg-green-50 px-2 py-1 rounded">CARB ✓</span>` : ''}
+                    </div>
+                    <div class="pt-2 border-t flex justify-between items-center">
+                        <a href="tel:${item.phone}" class="text-blue-600 text-sm font-bold flex items-center gap-1">
+                            📞 <span data-zh>联系卖家</span><span data-en>Call Seller</span>
+                        </a>
+                        <button class="text-slate-400 text-sm">
+                            <span data-zh>收藏</span><span data-en>Save</span>
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+    </script>
+</body>
+</html>
